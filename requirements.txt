@@ -1,0 +1,7 @@
+numpy
+matplotlib
+streamlit
+scikit-fuzzy
+networkx
+scipy
+reportlab
