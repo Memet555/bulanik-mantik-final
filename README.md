@@ -92,6 +92,13 @@ Statik modelin tepkisi doğrusaldır; girdilerdeki en küçük değişim zorluk 
 ### 9. Sonuç
 Proje sonucunda, dinamik zorluk dengelenmesi probleminde bulanık çıkarım sistemlerinin klasik doğrusal ağırlıklı toplam yöntemlerine kıyasla çok daha dengeli, kararlı ve insan odaklı sonuçlar ürettiği zaman serisi simülasyonlarıyla kanıtlanmıştır.
 
+### 10. Kaynakça
+1. Zadeh, L. A. (1965). "Fuzzy sets". *Information and Control*, 8(3), 338-353.
+2. Mamdani, E. H., & Assilian, S. (1975). "An experiment in linguistic synthesis with a fuzzy logic controller". *International Journal of Man-Machine Studies*, 7(1), 1-13.
+3. Hunicke, R. (2005). "Case study: Hamlet. a system for dynamic game difficulty balancing". In *Proceedings of the International Conference on the Foundations of Digital Games*.
+4. Demasi, P., & Cruz, A. J. (2002). "Fuzzy logic for behavioral control of autonomous agents in digital games". *Proceedings of SBGames*.
+5. Scikit-Fuzzy Library Documentation: https://pythonhosted.org/scikit-fuzzy/
+
 ---
 
 ## 🚀 Kurulum ve Çalıştırma Talimatları

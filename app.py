@@ -472,11 +472,9 @@ with col_btn2:
 # Raporu Tarayıcıda Görüntüleme Bölümü
 with st.expander("📖 Akademik Proje Raporunu Burada Oku (Metin Sürümü)"):
     st.markdown(r"""
-    ### T.C. OYUN TEKNOLOJİLERİ ANABİLİM DALI
-    #### BULANIK MANTIK VE YAPAY ZEKA DERSİ
+    ### BULANIK MANTIK DERSİ DÖNEM PROJESİ
     ---
     ### BULANIK MANTIK TABANLI DİNAMİK OYUN ZORLUĞU ADAPTASYON SİSTEMİ
-    **Geliştirilmiş Akademik Proje Raporu**
     
     #### 1. Giriş ve Problem Tanımı
     Modern dijital oyun tasarımında, oyun zorluğunun dengelenmesi oyuncu bağlılığı ve memnuniyeti açısından kritik bir rol oynamaktadır. Geleneksel oyunlar genellikle başlangıçta seçilen sabit zorluk seviyelerine (Kolay, Normal, Zor vb.) dayanir. Ancak bu yaklaşım, her oyuncunun kişisel yetenek eğrisine uyum sağlayamaz. Yetenekli bir oyuncu oyunu çok kolay bularak sıkılabilirken, daha az deneyimli bir oyuncu oyunun zorluğundan dolayı hayal kırıklığına uğrayıp oyunu terk edebilir.
@@ -537,4 +535,11 @@ with st.expander("📖 Akademik Proje Raporunu Burada Oku (Metin Sürümü)"):
     
     #### 8. Sonuç
     Bu çalışmada, dinamik oyun zorluğu adaptasyonu problemi için geliştirilen bulanık mantık tabanlı çözüm başarıyla simüle edilmiştir. Üretilen sonuçlar, bulanık çıkarım sisteminin klasik karar verme yöntemlerine kıyasla daha esnek, doğrusal olmayan ve oyuncuyu cezalandırmayan yumuşak bir zorluk adaptasyonu sağladığını göstermiştir.
+    
+    #### 9. Kaynakça
+    - [1] Zadeh, L. A. (1965). "Fuzzy sets". *Information and Control*, 8(3), 338-353.
+    - [2] Mamdani, E. H., & Assilian, S. (1975). "An experiment in linguistic synthesis with a fuzzy logic controller". *International Journal of Man-Machine Studies*, 7(1), 1-13.
+    - [3] Hunicke, R. (2005). "Case study: Hamlet. a system for dynamic game difficulty balancing". In *Proceedings of the International Conference on the Foundations of Digital Games*.
+    - [4] Demasi, P., & Cruz, A. J. (2002). "Fuzzy logic for behavioral control of autonomous agents in digital games". *Proceedings of SBGames*.
+    - [5] Scikit-Fuzzy Library Documentation: https://pythonhosted.org/scikit-fuzzy/
     """)

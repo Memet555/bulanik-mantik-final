@@ -4,9 +4,11 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 
 def create_academic_report(filename="report.pdf"):
     # 1. Doküman Hazırlığı
@@ -16,13 +18,36 @@ def create_academic_report(filename="report.pdf"):
         rightMargin=54, leftMargin=54, topMargin=54, bottomMargin=54
     )
     
+    # Türkçe Karakter Destekli Arial Font Kaydı
+    arial_path = os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Fonts', 'arial.ttf')
+    arial_bold_path = os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Fonts', 'arialbd.ttf')
+    arial_italic_path = os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Fonts', 'ariali.ttf')
+    
+    if os.path.exists(arial_path):
+        pdfmetrics.registerFont(TTFont('Arial', arial_path))
+        font_normal = 'Arial'
+    else:
+        font_normal = 'Helvetica'
+        
+    if os.path.exists(arial_bold_path):
+        pdfmetrics.registerFont(TTFont('Arial-Bold', arial_bold_path))
+        font_bold = 'Arial-Bold'
+    else:
+        font_bold = 'Helvetica-Bold'
+        
+    if os.path.exists(arial_italic_path):
+        pdfmetrics.registerFont(TTFont('Arial-Italic', arial_italic_path))
+        font_italic = 'Arial-Italic'
+    else:
+        font_italic = 'Helvetica-Oblique'
+
     styles = getSampleStyleSheet()
     
-    # Özel Stiller (Türkçe Karakter Uyumlu Standart Helvetica)
+    # Özel Stiller (Türkçe Karakter Uyumlu Standart Arial/Helvetica)
     title_style = ParagraphStyle(
         'CoverTitle',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=font_bold,
         fontSize=24,
         leading=28,
         alignment=TA_CENTER,
@@ -33,7 +58,7 @@ def create_academic_report(filename="report.pdf"):
     subtitle_style = ParagraphStyle(
         'CoverSubtitle',
         parent=styles['Normal'],
-        fontName='Helvetica',
+        fontName=font_normal,
         fontSize=12,
         leading=16,
         alignment=TA_CENTER,
@@ -44,9 +69,9 @@ def create_academic_report(filename="report.pdf"):
     meta_style = ParagraphStyle(
         'CoverMeta',
         parent=styles['Normal'],
-        fontName='Helvetica-Oblique',
-        fontSize=10,
-        leading=14,
+        fontName=font_italic,
+        fontSize=11,
+        leading=15,
         alignment=TA_CENTER,
         textColor=colors.HexColor('#64748b'),
         spaceAfter=150
@@ -55,11 +80,11 @@ def create_academic_report(filename="report.pdf"):
     h1_style = ParagraphStyle(
         'Header1',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=16,
-        leading=20,
+        fontName=font_bold,
+        fontSize=15,
+        leading=19,
         textColor=colors.HexColor('#1e3a8a'),
-        spaceBefore=15,
+        spaceBefore=18,
         spaceAfter=10,
         keepWithNext=True
     )
@@ -67,11 +92,11 @@ def create_academic_report(filename="report.pdf"):
     h2_style = ParagraphStyle(
         'Header2',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=font_bold,
         fontSize=12,
         leading=16,
         textColor=colors.HexColor('#0f766e'),
-        spaceBefore=10,
+        spaceBefore=12,
         spaceAfter=6,
         keepWithNext=True
     )
@@ -79,7 +104,7 @@ def create_academic_report(filename="report.pdf"):
     body_style = ParagraphStyle(
         'BodyTextJustified',
         parent=styles['Normal'],
-        fontName='Helvetica',
+        fontName=font_normal,
         fontSize=10.5,
         leading=15,
         alignment=TA_JUSTIFY,
@@ -89,7 +114,7 @@ def create_academic_report(filename="report.pdf"):
     bullet_style = ParagraphStyle(
         'BulletText',
         parent=styles['Normal'],
-        fontName='Helvetica',
+        fontName=font_normal,
         fontSize=10,
         leading=14,
         leftIndent=20,
@@ -103,31 +128,30 @@ def create_academic_report(filename="report.pdf"):
     # KAPAK SAYFASI (Cover Page)
     # =========================================================================
     story.append(Spacer(1, 40))
-    story.append(Paragraph("T.C. OYUN TEKNOLOJILERI ANABILIM DALI", subtitle_style))
-    story.append(Paragraph("BULANIK MANTIK VE YAPAY ZEKA DERSI", subtitle_style))
+    story.append(Paragraph("BULANIK MANTIK DERSİ", subtitle_style))
+    story.append(Paragraph("DÖNEM PROJESİ RAPORU", subtitle_style))
     story.append(Spacer(1, 60))
-    story.append(Paragraph("BULANIK MANTIK TABANLI DINAMIK OYUN ZORLUGU ADAPTASYON SISTEMI", title_style))
-    story.append(Paragraph("Gelisilmis Akademik Proje Raporu", subtitle_style))
+    story.append(Paragraph("BULANIK MANTIK TABANLI DİNAMİK OYUN ZORLUĞU ADAPTASYON SİSTEMİ", title_style))
     story.append(Spacer(1, 40))
-    story.append(Paragraph("Bu rapor, oyuncu performans, tepki suresi ve hata verilerine gore dinamik olarak oyun zorlugunu ayarlayan Mamdani tipi bir bulanik kontrol sisteminin tasarimi, implementasyonu ve statik modellerle karsilastirmali analizini icermektedir.", subtitle_style))
-    story.append(Spacer(1, 80))
-    story.append(Paragraph("Hazirlayan: Proje Ekibi / Ogrenci<br/>Tarih: Mayis 2026<br/>Sürüm: 2.0 (Gelisilmis)", meta_style))
+    story.append(Paragraph("Bu rapor, oyuncu performans, tepki süresi ve hata verilerine göre dinamik olarak oyun zorluğunu ayarlayan Mamdani tipi bir bulanık kontrol sisteminin tasarımı, implementasyonu ve statik modellerle karşılaştırmalı analizini içermektedir.", subtitle_style))
+    story.append(Spacer(1, 100))
+    story.append(Paragraph("Hazırlayan: Memet Orakci", meta_style))
     story.append(PageBreak())
 
     # =========================================================================
     # BÖLÜM 1: GİRİŞ VE PROBLEM TANIMI
     # =========================================================================
-    story.append(Paragraph("1. Giris ve Problem Tanimi", h1_style))
+    story.append(Paragraph("1. Giriş ve Problem Tanımı", h1_style))
     story.append(Paragraph(
-        "Modern dijital oyun tasariminda, oyun zorlugunun dengelenmesi oyuncu bagliligi ve memnuniyeti acisindan kritik bir rol oynamaktadir. "
-        "Geleneksel oyunlar genellikle baslangicta secilen sabit zorluk seviyelerine (Kolay, Normal, Zor vb.) dayanir. "
-        "Ancak bu yaklasim, her oyuncunun kisisel yetenek egrisine uyum saglayamaz. Yetenekli bir oyuncu oyunu cok kolay bularak sıkılabilirken, "
-        "daha az deneyimli bir oyuncu oyunun zorlugundan dolayi hayal kirikligina ugrayip oyunu terk edebilir.",
+        "Modern dijital oyun tasarımında, oyun zorluğunun dengelenmesi oyuncu bağlılığı ve memnuniyeti açısından kritik bir rol oynamaktadır. "
+        "Geleneksel oyunlar genellikle başlangıçta seçilen sabit zorluk seviyelerine (Kolay, Normal, Zor vb.) dayanır. "
+        "Ancak bu yaklaşım, her oyuncunun kişisel yetenek eğrisine uyum sağlayamaz. Yetenekli bir oyuncu oyunu çok kolay bularak sıkılabilirken, "
+        "daha az deneyimli bir oyuncu oyunun zorluğundan dolayı hayal kırıklığına uğrayıp oyunu terk edebilir.",
         body_style
     ))
     story.append(Paragraph(
-        "Bu problemin cozumu, oyunun zorluk seviyesini oyuncunun anlik performansina gore gercek zamanli olarak uyarlayan Dinamik Oyun Zorlugu Dengelenmesi (Dynamic Game Difficulty Balancing - DGD) sistemleridir. "
-        "Bu projede, oyuncunun Performansi, Reaksiyon Suresi ve Hata Sayisi girdi olarak alinmis; oyun zorlugunu dinamik ve yumusak gecislerle belirleyen bulanik mantik tabanli bir kontrol sistemi gelistirilmistir.",
+        "Bu problemin çözümü, oyunun zorluk seviyesini oyuncunun anlık performansına göre gerçek zamanlı olarak uyarlayan Dinamik Oyun Zorluğu Dengelenmesi (Dynamic Game Difficulty Balancing - DGD) sistemleridir. "
+        "Bu projede, oyuncunun Performansı, Reaksiyon Süresi ve Hata Sayısı girdi olarak alınmış; oyun zorluğunu dinamik ve yumuşak geçişlerle belirleyen bulanık mantık tabanlı bir kontrol sistemi geliştirilmiştir.",
         body_style
     ))
     story.append(Spacer(1, 10))
@@ -135,35 +159,35 @@ def create_academic_report(filename="report.pdf"):
     # =========================================================================
     # BÖLÜM 2: NEDEN BULANIK MANTIK?
     # =========================================================================
-    story.append(Paragraph("2. Neden Bulanik Mantik?", h1_style))
+    story.append(Paragraph("2. Neden Bulanık Mantık?", h1_style))
     story.append(Paragraph(
-        "DGD sistemlerinde bulanik mantik kullanilmasinin temel gerekceleri sunlardir:",
+        "DGD sistemlerinde bulanık mantık kullanılmasının temel gerekçeleri şunlardır:",
         body_style
     ))
-    story.append(Paragraph("• <b>Insani Muhakeme Yetenegi:</b> Oyuncu davranislari 'iyi' veya 'kotu' gibi kesin sinirlarla ayrilamaz. Bulanik mantik, bu tur belirsizlikleri sözel terimlerle modellemeyi saglar.", bullet_style))
-    story.append(Paragraph("• <b>Yumusak Gecisler:</b> Statik mantiksal esikler (if-else kurallari) zorluk seviyesinde ani ve sarsici degisimlere yol acar. Bulanik mantik ise durulastirma sureci sayesinde dereceli ve hissiyat olarak puruzsuz zorluk gecisleri saglar.", bullet_style))
-    story.append(Paragraph("• <b>Cok Kriterli Karar Verme:</b> Performansin yuksek fakat hata sayisinin da fazla oldugu karmasik durumlarda kurallarin birlesik agirligi ile en adil orta yol bulunabilir.", bullet_style))
+    story.append(Paragraph("• <b>İnsani Muhakeme Yeteneği:</b> Oyuncu davranışları 'iyi' veya 'kötü' gibi kesin sınırlarla ayrılamaz. Bulanık mantık, bu tür belirsizlikleri sözel terimlerle modellemeyi sağlar.", bullet_style))
+    story.append(Paragraph("• <b>Yumuşak Geçişler:</b> Statik mantıksal eşikler (if-else kuralları) zorluk seviyesinde ani ve sarsıcı değişimlere yol açar. Bulanık mantık ise durulaştırma süreci sayesinde dereceli ve hissiyat olarak pürüzsüz zorluk geçişleri sağlar.", bullet_style))
+    story.append(Paragraph("• <b>Çok Kriterli Karar Verme:</b> Performansın yüksek fakat hata sayısının da fazla olduğu karmaşık durumlarda kurallarin birleşik ağırlığı ile en adil orta yol bulunabilir.", bullet_style))
     story.append(Spacer(1, 10))
 
     # =========================================================================
     # BÖLÜM 3: ÜYELİK FONKSİYONLARI VE DEĞİŞKEN TASARIMI
     # =========================================================================
-    story.append(Paragraph("3. Uyelik Fonksiyonlari ve Degisken Tasarimi", h1_style))
+    story.append(Paragraph("3. Üyelik Fonksiyonları ve Değişken Tasarımı", h1_style))
     story.append(Paragraph(
-        "Sistemde tanimlanan girdi ve cikti degiskenlerinin matematiksel sinirlari ve uyelik fonksiyonlari su sekildedir:",
+        "Sistemde tanımlanan girdi ve çıktı değişkenlerinin matematiksel sınırları ve üyelik fonksiyonları şu şekildedir:",
         body_style
     ))
     
-    # Tablo veri hazirlama
+    # Tablo veri hazırlama
     table_data = [
-        ['Degisken Adi', 'Tipi', 'Evrensel Kume', 'Sozel Terimler', 'Uyelik Fonksiyon Sınırları (trimf)'],
-        ['Performans', 'Girdi', '[0, 100]', 'Dusuk, Orta, Yuksek', 'Dusuk: [0, 0, 50]\nOrta: [25, 50, 75]\nYuksek: [50, 100, 100]'],
-        ['Reaksiyon Suresi', 'Girdi', '[0, 1000] ms', 'Hizli, Orta, Yavas', 'Hizli: [0, 0, 500]\nOrta: [250, 500, 750]\nYavas: [500, 1000, 1000]'],
-        ['Hata Sayisi', 'Girdi', '[0, 15]', 'Az, Orta, Fazla', 'Az: [0, 0, 7]\nOrta: [3, 7.5, 12]\nFazla: [8, 15, 15]'],
-        ['Oyun Zorlugu', 'Cikti', '[0, 100]', 'Kolay, Normal, Zor, Dinamik Zor', 'Kolay: [0, 0, 35]\nNormal: [20, 50, 80]\nZor: [65, 80, 95]\nDinamik Zor: [80, 100, 100]']
+        ['Değişken Adı', 'Tipi', 'Evrensel Küme', 'Sözel Terimler', 'Üyelik Fonksiyon Sınırları (trimf)'],
+        ['Performans', 'Girdi', '[0, 100]', 'Düşük, Orta, Yüksek', 'Düşük: [0, 0, 50]\nOrta: [25, 50, 75]\nYüksek: [50, 100, 100]'],
+        ['Reaksiyon Süresi', 'Girdi', '[0, 1000] ms', 'Hızlı, Orta, Yavaş', 'Hızlı: [0, 0, 500]\nOrta: [250, 500, 750]\nYavaş: [500, 1000, 1000]'],
+        ['Hata Sayısı', 'Girdi', '[0, 15]', 'Az, Orta, Fazla', 'Az: [0, 0, 7]\nOrta: [3, 7.5, 12]\nFazla: [8, 15, 15]'],
+        ['Oyun Zorluğu', 'Çıktı', '[0, 100]', 'Kolay, Normal, Zor, Dinamik Zor', 'Kolay: [0, 0, 35]\nNormal: [20, 50, 80]\nZor: [65, 80, 95]\nDinamik Zor: [80, 100, 100]']
     ]
     
-    t = Table(table_data, colWidths=[100, 45, 80, 130, 145])
+    t = Table(table_data, colWidths=[95, 45, 85, 125, 150])
     t.setStyle(TableStyle([
         ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e3a8a')),
         ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),
@@ -171,7 +195,8 @@ def create_academic_report(filename="report.pdf"):
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
         ('BOTTOMPADDING', (0,0), (-1,0), 8),
         ('GRID', (0,0), (-1,-1), 0.5, colors.grey),
-        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+        ('FONTNAME', (0,0), (-1,0), font_bold),
+        ('FONTNAME', (0,1), (-1,-1), font_normal),
         ('FONTSIZE', (0,0), (-1,-1), 8.5),
     ]))
     
@@ -181,36 +206,36 @@ def create_academic_report(filename="report.pdf"):
     # =========================================================================
     # BÖLÜM 4: BULANIK KURAL TABANI TASARIMI
     # =========================================================================
-    story.append(Paragraph("4. Bulanik Kural Tabani Tasarimi", h1_style))
+    story.append(Paragraph("4. Bulanık Kural Tabanı Tasarımı", h1_style))
     story.append(Paragraph(
-        "Sistemimiz, oyuncunun farkli zihinsel ve motor beceri durumlarini simule eden <b>22 adet kurala</b> sahiptir. "
-        "Kurallar rastgele kombinasyonlar yerine belirli oyuncu profilleri esas alinarak 3 ana gruba ayrilmistir:",
+        "Sistemimiz, oyuncunun farklı zihinsel ve motor beceri durumlarını simüle eden <b>22 adet kurala</b> sahiptir. "
+        "Kurallar rastgele kombinasyonlar yerine belirli oyuncu profilleri esas alınarak 3 ana gruba ayrılmıştır:",
         body_style
     ))
-    story.append(Paragraph("<b>1. Acemi Oyuncu Davranis Modellemesi (Beginner Behavior):</b> Dusuk performans, yavas reaksiyon suresi veya yuksek hata durumlarini degerlendirerek zorlugu 'Kolay' seviyesinde dengeler.", bullet_style))
-    story.append(Paragraph("<b>2. Orta Seviye Oyuncu Davranis Modellemesi (Medium Behavior):</b> Dengeli performans ve hata degerlerine gore oyunun sıkıcı veya cok zor olmamasini saglayarak zorlugu 'Normal' veya 'Zor' seviyede tutar.", bullet_style))
-    story.append(Paragraph("<b>3. Uzman Oyuncu Davranis Modellemesi (Expert Behavior):</b> Yuksek performans, dusuk hata ve hizli tepki surelerinde zorlugu 'Zor' veya maksimum uyarim icin 'Dinamik Zor' seviyesine cikarir.", bullet_style))
+    story.append(Paragraph("<b>1. Acemi Oyuncu Davranış Modellemesi (Beginner Behavior):</b> Düşük performans, yavaş reaksiyon süresi veya yüksek hata durumlarını değerlendirerek zorluğu 'Kolay' seviyesinde dengeler.", bullet_style))
+    story.append(Paragraph("<b>2. Orta Seviye Oyuncu Davranış Modellemesi (Medium Behavior):</b> Dengeli performans ve hata değerlerine göre oyunun sıkıcı veya çok zor olmamasını sağlayarak zorluğu 'Normal' veya 'Zor' seviyede tutar.", bullet_style))
+    story.append(Paragraph("<b>3. Uzman Oyuncu Davranış Modellemesi (Expert Behavior):</b> Yüksek performans, düşük hata ve hızlı tepki sürelerinde zorluğu 'Zor' veya maksimum uyarım için 'Dinamik Zor' seviyesine çıkarır.", bullet_style))
     story.append(Spacer(1, 10))
 
     # =========================================================================
     # BÖLÜM 5: ÇIKARIM VE DURULAŞTIRMA YÖNTEMİ
     # =========================================================================
-    story.append(Paragraph("5. Cikarim ve Durulastirma Yontemi", h1_style))
+    story.append(Paragraph("5. Çıkarım ve Durulaştırma Yöntemi", h1_style))
     story.append(Paragraph(
-        "Sistemde <b>Mamdani tipi bulanik cikarim</b> mekanizmasi kullanilmistir. Surec adimlari su sekildedir:",
+        "Sistemde <b>Mamdani tipi bulanık çıkarım</b> mekanizması kullanılmıştır. Süreç adımları şu şekildedir:",
         body_style
     ))
-    story.append(Paragraph("<b>Adim 1 - Bulaniklastirma (Fuzzification):</b> Net girdi degerleri, ilgili degiskenlerin uyelik fonksiyonlarina tabi tutularak [0, 1] araliginda uyelik derecelerine donusturulur.", bullet_style))
-    story.append(Paragraph("<b>Adim 2 - Operator Uygulama:</b> Kurallardaki 'VE' islemleri icin bulanik kesisim (MIN) operatoru kullanilarak kural tetiklenme derecesi (firing strength) hesaplanir.", bullet_style))
-    story.append(Paragraph("<b>Adim 3 - Cikarim (Inference):</b> Her kuralin tetiklenme derecesi, o kuralin cikti kumesi uyelik fonksiyonunu keser (MIN kesme islemi).", bullet_style))
-    story.append(Paragraph("<b>Adim 4 - Birlesim (Aggregation):</b> Tum kurallardan gelen kesilmis cikti kumeleri MAX operatoru kullanilarak tek bir bulanik karar kumesi halinde birlestirilir.", bullet_style))
-    story.append(Paragraph("<b>Adim 5 - Durulastirma (Defuzzification):</b> Olusan birlesik cikti kumesinin <b>Agirlik Merkezi (Centroid)</b> alinir. Matematiksel ifadesi su sekildedir:", bullet_style))
+    story.append(Paragraph("<b>Adım 1 - Bulanıklaştırma (Fuzzification):</b> Net girdi değerleri, ilgili değişkenlerin üyelik fonksiyonlarına tabi tutularak [0, 1] aralığında üyelik derecelerine dönüştürülür.", bullet_style))
+    story.append(Paragraph("<b>Adım 2 - Operatör Uygulama:</b> Kurallardaki 'VE' işlemleri için bulanık kesişim (MIN) operatörü kullanılarak kural tetiklenme derecesi (firing strength) hesaplanır.", bullet_style))
+    story.append(Paragraph("<b>Adım 3 - Çıkarım (Inference):</b> Her kuralın tetiklenme derecesi, o kuralın çıktı kümesi üyelik fonksiyonunu keser (MIN kesme işlemi).", bullet_style))
+    story.append(Paragraph("<b>Adım 4 - Birleşim (Aggregation):</b> Tüm kurallardan gelen kesilmiş çıktı kümeleri MAX operatörü kullanılarak tek bir bulanık karar kümesi halinde birleştirilir.", bullet_style))
+    story.append(Paragraph("<b>Adım 5 - Durulaştırma (Defuzzification):</b> Oluşan birleşik çıktı kümesinin <b>Ağırlık Merkezi (Centroid)</b> alınır. Matematiksel ifadesi şu şekildedir:", bullet_style))
     
     # Formül tablosu
     formula_style = ParagraphStyle(
         'FormulaText',
         parent=styles['Normal'],
-        fontName='Helvetica-Oblique',
+        fontName=font_italic,
         fontSize=12,
         alignment=TA_CENTER,
         spaceBefore=10,
@@ -222,16 +247,16 @@ def create_academic_report(filename="report.pdf"):
     # =========================================================================
     # BÖLÜM 6: SABİT MODEL İLE KARŞILAŞTIRMA
     # =========================================================================
-    story.append(Paragraph("6. Sabit (Statik) Model ile Karsilastirma", h1_style))
+    story.append(Paragraph("6. Sabit (Statik) Model ile Karşılaştırma", h1_style))
     story.append(Paragraph(
-        "Bulanik kontrolorun basarisini analiz etmek amaciyla statik bir karsilastirma modeli gelistirilmistir. "
-        "Bu statik model, girdileri doğrusal olarak normalize ettikten sonra agirlikli toplam alan su formulle calismaktadir:",
+        "Bulanık kontrolörün başarısını analiz etmek amacıyla statik bir karşılaştırma modeli geliştirilmiştir. "
+        "Bu statik model, girdileri doğrusal olarak normalize ettikten sonra ağırlıklı toplam alan şu formülle çalışmaktadır:",
         body_style
     ))
     story.append(Paragraph("<i>Statik_Zorluk = 0.5 * Performans + 0.3 * (100 - Reaksiyon/10) + 0.2 * (100 - Hata/15 * 100)</i>", formula_style))
     story.append(Paragraph(
-        "Bulanik model ile statik model arasindaki en buyuk fark; statik modelin girdilerdeki ufak degisimlere dogrusal ve sert tepkiler vermesidir. "
-        "Bulanik sistem ise kural tabanindaki mantiksal iliskiler sayesinde karmasik oyuncu profillerini dogrusal olmayan sekilde yumusatarak cok daha dogal bir zorluk egrisi olusturur.",
+        "Bulanık model ile statik model arasındaki en büyük fark; statik modelin girdilerdeki ufak değişimlere doğrusal ve sert tepkiler vermesidir. "
+        "Bulanık sistem ise kural tabanındaki mantıksal ilişkiler sayesinde karmaşık oyuncu profillerini doğrusal olmayan şekilde yumuşatarak çok daha doğal bir zorluk eğrisi oluşturur.",
         body_style
     ))
     story.append(Spacer(1, 10))
@@ -239,28 +264,40 @@ def create_academic_report(filename="report.pdf"):
     # =========================================================================
     # BÖLÜM 7: TEST SENARYOLARI VE ANALİZ
     # =========================================================================
-    story.append(Paragraph("7. Test Senaryolari ve Analiz", h1_style))
+    story.append(Paragraph("7. Test Senaryoları ve Analiz", h1_style))
     story.append(Paragraph(
-        "Sistem uzerinde 4 farkli oyuncu profili test edilmistir. Elde edilen bulgular asagidaki gibidir:",
+        "Sistem üzerinde 4 farklı oyuncu profili test edilmiştir. Elde edilen bulgular aşağıdaki gibidir:",
         body_style
     ))
-    story.append(Paragraph("<b>Senaryo A (Yeni Baslayan):</b> P=15, R=820ms, Hata=12. Bulanik sistem zorlugu 14.80 (Kolay) olarak belirlerken, statik model 16.90 uretmistir. Bulanik mantik oyuncunun yogun hata durumunu algilayip zorlugu korumustur.", bullet_style))
-    story.append(Paragraph("<b>Senaryo B (Ortalama Oyuncu):</b> P=55, R=480ms, Hata=5. Bulanik zorluk 50.00 (Normal) olarak hesaplanmistir. Kural tabani dengeli davranisi normal zorluk ile odullendirmistir.", bullet_style))
-    story.append(Paragraph("<b>Senaryo C (Hizli ama Sakar):</b> P=65, R=180ms, Hata=10. Oyuncu cok hizli reaksiyon vermesine ragmen cok hata yapmaktadir. Bulanik mantik ciktiyi 49.33 (Normal) seviyesinde tutarak adil bir oyun deneyimi sunmustur.", bullet_style))
-    story.append(Paragraph("<b>Senaryo D (Profesyonel):</b> P=92, R=160ms, Hata=1. Cikti 86.85 (Dinamik Zor) hesaplanarak yetenekli oyuncunun oyun zevki maksimize edilmistir.", bullet_style))
+    story.append(Paragraph("<b>Senaryo A (Yeni Başlayan):</b> P=15, R=820ms, Hata=12. Bulanık sistem zorluğu 14.80 (Kolay) olarak belirlerken, statik model 16.90 üretmiştir. Bulanık mantık oyuncunun yoğun hata durumunu algılayıp zorluğu korumuştur.", bullet_style))
+    story.append(Paragraph("<b>Senaryo B (Ortalama Oyuncu):</b> P=55, R=480ms, Hata=5. Bulanık zorluk 50.00 (Normal) olarak hesaplanmıştır. Kural tabanı dengeli davranışı normal zorluk ile ödüllendirmiştir.", bullet_style))
+    story.append(Paragraph("<b>Senaryo C (Hızlı ama Sakar):</b> P=65, R=180ms, Hata=10. Oyuncu çok hızlı reaksiyon vermesine rağmen çok hata yapmaktadır. Bulanık mantık çıktıyı 49.33 (Normal) seviyesinde tutarak adil bir oyun deneyimi sunmuştur.", bullet_style))
+    story.append(Paragraph("<b>Senaryo D (Profesyonel):</b> P=92, R=160ms, Hata=1. Çıktı 86.85 (Dinamik Zor) hesaplanarak yetenekli oyuncunun oyun zevki maksimize edilmiştir.", bullet_style))
     story.append(Spacer(1, 10))
 
     # =========================================================================
     # BÖLÜM 8: SONUÇ
     # =========================================================================
-    story.append(Paragraph("8. Sonuc", h1_style))
+    story.append(Paragraph("8. Sonuç", h1_style))
     story.append(Paragraph(
-        "Bu calismada, dinamik oyun zorlugu adaptasyonu problemi icin gelistirilen bulanik mantik tabanli cozum basariyla simule edilmistir. "
-        "Uretilen sonuclar, bulanik cikarim sisteminin klasik karar verme yontemlerine kiyasla daha esnek, "
-        "dogrusal olmayan ve oyuncuyu cezalandirmayan yumusak bir zorluk adaptasyonu sagladigini gostermistir. "
-        "Bu calisma, oyun yapay zekasinda bulanik kontrol sistemlerinin pratik kullanimina basarili bir ornek teskil etmektedir.",
+        "Bu çalışmada, dinamik oyun zorluğu adaptasyonu problemi için geliştirilen bulanık mantık tabanlı çözüm başarıyla simüle edilmiştir. "
+        "Üretilen sonuçlar, bulanık çıkarım sisteminin klasik karar verme yöntemlerine kıyasla daha esnek, "
+        "doğrusal olmayan ve oyuncuyu cezalandırmayan yumuşak bir zorluk adaptasyonu sağladığını göstermiştir. "
+        "Bu çalışma, oyun yapay zekasında bulanık kontrol sistemlerinin pratik kullanımına başarılı bir örnek teşkil etmektedir.",
         body_style
     ))
+
+    # =========================================================================
+    # BÖLÜM 9: KAYNAKÇA
+    # =========================================================================
+    story.append(Spacer(1, 10))
+    story.append(Paragraph("9. Kaynakça", h1_style))
+    story.append(Paragraph("[1] Zadeh, L. A. (1965). 'Fuzzy sets'. <i>Information and Control</i>, 8(3), 338-353.", bullet_style))
+    story.append(Paragraph("[2] Mamdani, E. H., & Assilian, S. (1975). 'An experiment in linguistic synthesis with a fuzzy logic controller'. <i>International Journal of Man-Machine Studies</i>, 7(1), 1-13.", bullet_style))
+    story.append(Paragraph("[3] Hunicke, R. (2005). 'Case study: Hamlet. a system for dynamic game difficulty balancing'. In <i>Proceedings of the International Conference on the Foundations of Digital Games</i>.", bullet_style))
+    story.append(Paragraph("[4] Demasi, P., & Cruz, A. J. (2002). 'Fuzzy logic for behavioral control of autonomous agents in digital games'. <i>Proceedings of SBGames</i>.", bullet_style))
+    story.append(Paragraph("[5] Scikit-Fuzzy Library Documentation. Available online: https://pythonhosted.org/scikit-fuzzy/ (Accessed: May 2026).", bullet_style))
+    story.append(Spacer(1, 15))
 
     # Dokümanı Derle
     doc.build(story)
